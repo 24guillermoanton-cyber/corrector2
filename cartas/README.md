@@ -9,7 +9,12 @@ App para iPhone de cartas Pokémon. Se instala desde Safari en la pantalla de in
 | **Sellado** | Lo mismo con ETB, sobres, ultra premium, latas… más stock y aviso de restock de cualquier tienda |
 | **Álbum** | Colecciones en 17 idiomas que se completan con tus propias fotos |
 
-## Publicarla (unos 20 minutos)
+## Dos versiones
+
+- **Dentro de Claude** (`claude/`): una página privada en la cuenta de Claude de quien la usa. Sin claves, sin servidor y sin coste añadido: la IA sale del plan de Claude. Los precios se renuevan una vez al día (Cardmarket no los publica más a menudo) y las ofertas de tiendas se buscan al pulsar el botón. Ver [más abajo](#la-versión-de-claude).
+- **Con servidor propio** (`server/` + `public/`): lo que sigue. Comprueba stock y ofertas cada 5 minutos y manda avisos al iPhone, pero necesita claves y un servidor de pago.
+
+## Publicarla con servidor (unos 20 minutos)
 
 1. **Claves**
    - Claude: <https://console.anthropic.com> → API Keys. Necesaria para gradear, buscar por foto y el consejo con IA.
@@ -48,3 +53,15 @@ npm test
 ```
 
 El modelo de IA se cambia con `CLAUDE_MODEL`.
+
+## La versión de Claude
+
+```bash
+cd cartas/claude
+node construir.mjs salida                  # Node 20 o posterior; catálogo, precios de hoy y código
+node construir.mjs salida --solo-codigo    # solo el código
+```
+
+`salida/` es la página completa: se publica tal cual como artefacto. `datos/fichas.json.gz` guarda la ficha de Cardmarket de cada carta para no volver a pedir 35.000 páginas a TCGdex; cada ejecución solo pide las cartas nuevas. Una tarea diaria repite el proceso, sube los precios del día (`d/h/<día>-*.json` es el historial del gráfico) y revisa los avisos.
+
+Correcciones a los datos de origen: TCGdex enlaza algunas cartas a la ficha de otra. `construir.mjs` las reparte cuando puede comprobarlo y, si no, las deja sin precio.

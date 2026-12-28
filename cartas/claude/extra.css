@@ -1,0 +1,15 @@
+/* Se suma a ../public/style.css: el visor de Claude fija el tema con data-theme. */
+:root[data-theme=light] {
+  color-scheme: light;
+  --bg: #e9edf0; --panel: #fff; --sunk: #dfe5e9; --ink: #14191c; --ink-2: #55626a; --line: #d2dade;
+  --good: #0b7a3e; --good-bg: #d9f2e3; --warn: #8a5300; --warn-bg: #fdebc8; --bad: #b3261e; --bad-bg: #fbdedb;
+  --series-1: #257de0; --series-2: #f47230;
+}
+:root[data-theme=dark] {
+  color-scheme: dark;
+  --bg: #101416; --panel: #1b2124; --sunk: #272f33; --ink: #eef2f3; --ink-2: #a0adb4; --line: #2f393e;
+  --good: #6fd99a; --good-bg: #14382490; --warn: #f3bf62; --warn-bg: #42300d; --bad: #ff9d94; --bad-bg: #4a1d1a;
+  --series-1: #338ced; --series-2: #e76624;
+}
+.wait { display: flex; gap: 12px; align-items: center; } .wait .spin { margin: 0; width: 22px; height: 22px; flex: none; }
+.sub { display: block; }
