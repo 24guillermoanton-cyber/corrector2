@@ -1,0 +1,25 @@
+{
+  "name": "cartalab",
+  "version": "1.0.0",
+  "private": true,
+  "description": "App para iPhone de cartas Pokémon: gradeo con IA, precios, avisos de restock y álbum propio.",
+  "type": "module",
+  "main": "server/index.js",
+  "scripts": {
+    "start": "node server/index.js",
+    "dev": "node --watch --env-file-if-exists=.env server/index.js",
+    "test": "node --test test/*.test.js"
+  },
+  "engines": {
+    "node": ">=22"
+  },
+  "license": "MIT",
+  "dependencies": {
+    "@anthropic-ai/sdk": "^1.25.0",
+    "@electric-sql/pglite": "^0.6.4",
+    "express": "^4.22.3",
+    "pg": "^8.23.1",
+    "web-push": "^4.0.0",
+    "zod": "^4.6.7"
+  }
+}
