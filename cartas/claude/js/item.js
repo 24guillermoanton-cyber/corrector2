@@ -94,7 +94,7 @@ function draw(v, found, watch, selectors, reload, auto) {
   if (auto) queueMicrotask(search);
   return [h('div', { class: 'ficha' }, parts)];
 }
-const ART = { idioma: 'el idioma', estado: 'el estado', colección: 'la colección' };
+const ART = { idioma: 'el idioma', estado: 'el estado', colección: 'la colección', vigencia: 'que siga a la venta' };
 const list = (d) => d.map((x) => ART[x] || x).join(' y ');
 
 function advice(v, b) {

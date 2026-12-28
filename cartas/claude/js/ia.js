@@ -114,10 +114,11 @@ export function trust(url, sources) {
 const what = (v) => (v.kind === 'card'
   ? `la carta Pokémon "${v.en}"${v.name !== v.en ? ` (impresa como "${v.name}")` : ''}, número ${v.number}${v.official ? `/${v.official}` : ''}, colección "${v.setName}", en ${LANGS[v.lang].toLowerCase()}, ${v.grade === 'RAW' ? 'sin gradear (raw) y en buen estado' : `gradeada ${v.grade.replace('PSA', 'PSA ')}`}`
   : `el producto Pokémon sellado "${v.name}", en ${LANGS[v.lang].toLowerCase()}, nuevo y precintado`);
-const OFFER = '{"tienda":"nombre de la web","url":"dirección exacta de la página del resultado","precio":0,"moneda":"EUR","envio":null,"stock":"si|no|?","dudas":["idioma","estado","colección"]}';
+const OFFER = '{"tienda":"nombre de la web","url":"dirección exacta de la página del resultado","precio":0,"moneda":"EUR","envio":null,"stock":"si|no|?","dudas":["idioma","estado","colección","vigencia"]}';
+const GUIDES = /(^|\.)(pricecharting|sportscardspro|psacard|pokemonpricetracker|tcgdex|limitlesstcg)\./; // publican precios, no venden
 const cleanOffer = (o, sources) => {
   const precio = num(o?.precio), moneda = str(o?.moneda, 3).toUpperCase(), t = trust(o?.url, sources);
-  if (!t || !(precio > 0) || !/^[A-Z]{3}$/.test(moneda)) return null;
+  if (!t || GUIDES.test(host(o.url)) || !(precio > 0) || !/^[A-Z]{3}$/.test(moneda)) return null;
   const envio = num(o.envio) >= 0 && o.envio != null ? num(o.envio) : null;
   const doubts = (Array.isArray(o.dudas) ? o.dudas : []).map((d) => str(d, 30)).filter(Boolean).slice(0, 3);
   if (t === 'web') doubts.push('el enlace');
@@ -129,16 +130,16 @@ export const sortOffers = (list) => [...list].sort((a, b) => (a.stock === 'no') 
 export async function findOffers(v) {
   const { data, sources } = await askWeb(`Busca en internet dónde se puede comprar ahora mismo más barato ${what(v)}, con envío a España.
 Haz varias búsquedas, en inglés y en español. ${v.kind === 'card' ? 'Mira Cardmarket, eBay, TCGplayer, PriceCharting y tiendas de cartas.' : 'Mira tiendas españolas y europeas de cartas y juguetes, grandes superficies, Cardmarket y eBay.'}
-Solo valen precios que aparezcan de verdad en los resultados. No calcules, no recuerdes y no inventes nada: si no hay precio, no pongas la oferta. Copia la url exacta del resultado. Descarta lotes, falsificaciones, otras notas y otros productos. Pon en "dudas" lo que el resultado no deje claro.
+Solo valen precios que aparezcan de verdad en los resultados. No calcules, no recuerdes y no inventes nada: si no hay precio, no pongas la oferta. Copia la url exacta del resultado. Descarta lotes, falsificaciones, otras notas, otros productos, anuncios terminados y guías de precios, que no venden nada. Pon en "dudas" lo que el resultado no deje claro; "vigencia" si no consta que siga hoy a la venta a ese precio.
 "venta" es lo que se ha pagado hace poco por este mismo artículo (por ejemplo en PriceCharting), o null.
-Responde solo con JSON: {"ofertas":[${OFFER}],"venta":{"precio":0,"moneda":"USD","url":"","detalle":"de dónde sale y de qué fecha"}}`);
+Responde solo con JSON: {"ofertas":[${OFFER}],"venta":{"precio":0,"moneda":"USD","url":"","detalle":"de dónde sale y de qué fecha; di si no consta la fecha"}}`);
   const offers = sortOffers((Array.isArray(data.ofertas) ? data.ofertas : []).map((o) => cleanOffer(o, sources)).filter(Boolean)).slice(0, 12);
   const s = data.venta, sale = s && num(s.precio) > 0 && trust(s.url, sources) && /^[A-Za-z]{3}$/.test(s.moneda || '') ? { price: num(s.precio), currency: s.moneda.toUpperCase(), url: s.url, detail: str(s.detalle, 160) } : null;
   return { offers, sale };
 }
 
 export async function gradePrices(v) {
-  const { data, sources } = await askWeb(`Busca en internet cuánto se paga hoy por ${what({ ...v, grade: 'RAW' })} según su nota: sin gradear, PSA 7, PSA 8, PSA 9 y PSA 10. PriceCharting y las ventas de eBay suelen tenerlo.
+  const { data, sources } = await askWeb(`Busca en internet cuánto se paga hoy por ${what({ ...v, grade: 'RAW' })} según su nota: sin gradear, PSA 7, PSA 8, PSA 9 y PSA 10. PriceCharting y las ventas de eBay suelen tenerlo. Coge siempre el precio más reciente y descarta los que tengan más de tres meses.
 Solo valen precios que aparezcan de verdad en los resultados; si no encuentras una nota, no la pongas. Copia la url exacta.
 Responde solo con JSON: {"precios":[{"nota":"RAW|PSA7|PSA8|PSA9|PSA10","precio":0,"moneda":"USD","url":""}]}`);
   return (Array.isArray(data.precios) ? data.precios : []).filter((p) => /^(RAW|PSA\d{1,2})$/.test(p?.nota) && num(p.precio) > 0 && trust(p.url, sources) && /^[A-Za-z]{3}$/.test(p.moneda || ''))
